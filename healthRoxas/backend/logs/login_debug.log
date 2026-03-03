@@ -1,0 +1,11 @@
+[2025-12-16 12:01:42] === LOGIN REQUEST STARTED ===
+[2025-12-16 12:01:42] Step 1: Attempting database connection...
+[2025-12-16 12:01:42] Connection Details - Host: localhost, User: root, DB: barangay_health
+[2025-12-16 12:01:42] ✅ Database connected successfully
+[2025-12-16 12:01:42] Step 2: Reading POST data...
+[2025-12-16 12:01:42] Raw POST data: 
+[2025-12-16 12:01:42] ERROR: JSON decode failed - Syntax error
+[2025-12-16 12:03:31] === LOGIN REQUEST STARTED ===
+[2025-12-16 12:03:31] Request Method: GET
+[2025-12-16 12:03:31] Content-Type: Not Set
+[2025-12-16 12:03:31] ERROR: Invalid request method - GET

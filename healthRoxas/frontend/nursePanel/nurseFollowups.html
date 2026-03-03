@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nurse | Follow-Ups</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    body {
+      display: flex;
+      background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1420 100%);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(0, 255, 200, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(123, 47, 247, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sidebar {
+      width: 280px;
+      height: 100vh;
+      background: rgba(20, 25, 45, 0.95);
+      backdrop-filter: blur(20px);
+      color: white;
+      position: fixed;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 4px 0 30px rgba(0, 255, 200, 0.1);
+      border-right: 1px solid rgba(0, 255, 200, 0.1);
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 200, 0.3);
+      border-radius: 10px;
+    }
+
+    .sidebar-header {
+      padding: 35px 25px 25px;
+      border-bottom: 1px solid rgba(0, 255, 200, 0.15);
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.1), rgba(123, 47, 247, 0.1));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(0, 255, 200, 0.1) 0%, transparent 70%);
+      animation: pulse 4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .sidebar h2 {
+      color: #00ffc8;
+      font-size: 22px;
+      font-weight: 800;
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 20px 0;
+    }
+
+    .sidebar a {
+      padding: 16px 25px;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin: 5px 15px;
+      border-radius: 12px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar a::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 255, 200, 0.1), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .sidebar a:hover::before {
+      left: 100%;
+    }
+
+    .sidebar a:hover {
+      background: rgba(0, 255, 200, 0.1);
+      color: #00ffc8;
+      transform: translateX(5px);
+      box-shadow: 0 0 20px rgba(0, 255, 200, 0.2);
+    }
+
+    .sidebar a.active {
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.2), rgba(0, 212, 255, 0.2));
+      color: #00ffc8;
+      box-shadow: 0 4px 15px rgba(0, 255, 200, 0.3);
+    }
+
+    .sidebar a span {
+      font-size: 20px;
+    }
+
+    .content {
+      margin-left: 280px;
+      padding: 40px;
+      width: calc(100% - 280px);
+      animation: fadeIn 0.8s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(0, 255, 200, 0.2);
+    }
+
+    .page-header h1 {
+      color: #00ffc8;
+      font-size: 32px;
+      font-weight: 800;
+      text-shadow: 0 0 30px rgba(0, 255, 200, 0.5);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .page-header p {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 16px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-box {
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .stat-box:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(0, 255, 200, 0.3);
+    }
+
+    .stat-box .stat-label {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .stat-box .stat-value {
+      color: #00ffc8;
+      font-size: 32px;
+      font-weight: 800;
+      text-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+    }
+
+    .search-container {
+      margin-bottom: 25px;
+      position: relative;
+      max-width: 400px;
+    }
+
+    .search-container input {
+      width: 100%;
+      padding: 14px 18px 14px 50px;
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 2px solid rgba(0, 255, 200, 0.2);
+      border-radius: 15px;
+      color: white;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .search-container input:focus {
+      outline: none;
+      border-color: #00ffc8;
+      box-shadow: 0 0 0 4px rgba(0, 255, 200, 0.1);
+    }
+
+    .search-container input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(0, 255, 200, 0.6);
+      font-size: 18px;
+    }
+
+    .table-container {
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      margin-bottom: 40px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.2), rgba(0, 212, 255, 0.2));
+      color: #00ffc8;
+      padding: 18px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: left;
+      border-bottom: 2px solid rgba(0, 255, 200, 0.3);
+    }
+
+    tbody td {
+      padding: 18px 20px;
+      color: rgba(255, 255, 255, 0.8);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 14px;
+    }
+
+    tbody tr {
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    tbody tr:hover {
+      background: rgba(0, 255, 200, 0.05);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-pending {
+      background: rgba(255, 170, 0, 0.2);
+      color: #ffaa00;
+      border: 1px solid rgba(255, 170, 0, 0.4);
+    }
+
+    .status-completed {
+      background: rgba(0, 255, 150, 0.2);
+      color: #00ffaa;
+      border: 1px solid rgba(0, 255, 150, 0.4);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 15px;
+    }
+
+    .btn-action {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      background: rgba(0, 255, 150, 0.2);
+      color: #00ffaa;
+      border: 1px solid rgba(0, 255, 150, 0.3);
+    }
+
+    .btn-action:hover {
+      background: rgba(0, 255, 150, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* Details Box */
+    .details-box {
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-radius: 20px;
+      padding: 35px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      animation: slideUp 0.5s ease;
+      display: none;
+    }
+
+    .details-box.show {
+      display: block;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .details-box h3 {
+      color: #00ffc8;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid rgba(0, 255, 200, 0.3);
+      text-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .info-item {
+      background: rgba(0, 255, 200, 0.05);
+      padding: 15px 20px;
+      border-radius: 12px;
+      border-left: 3px solid #00ffc8;
+    }
+
+    .info-item strong {
+      color: #00d4ff;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .info-item span {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-group label {
+      display: block;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(0, 255, 200, 0.2);
+      border-radius: 12px;
+      color: white;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      font-family: inherit;
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #00ffc8;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 4px rgba(0, 255, 200, 0.1);
+    }
+
+    textarea::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    button {
+      padding: 16px 32px;
+      background: linear-gradient(135deg, #00ffc8, #00d4ff);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 15px rgba(0, 255, 200, 0.3);
+      margin-top: 10px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(0, 255, 200, 0.5);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .alert {
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      animation: slideDown 0.4s ease;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-success {
+      background: rgba(0, 255, 150, 0.15);
+      border: 1px solid rgba(0, 255, 150, 0.3);
+      color: #00ffaa;
+    }
+
+    .alert-error {
+      background: rgba(255, 50, 50, 0.15);
+      border: 1px solid rgba(255, 50, 50, 0.3);
+      color: #ff6b6b;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar {
+        width: 250px;
+      }
+      .content {
+        margin-left: 250px;
+        width: calc(100% - 250px);
+        padding: 30px 20px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+      .content {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px;
+      }
+      .page-header h1 {
+        font-size: 24px;
+      }
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+      table {
+        font-size: 12px;
+      }
+      thead th, tbody td {
+        padding: 12px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>👩‍⚕️ Nurse Panel</h2>
+    </div>
+    <div class="sidebar-nav">
+      <a href="nurse_Dashboard.html"><span>🏠</span> Dashboard</a>
+      <a href="nurse_Patients.html"><span>👥</span> Appointments</a>
+      <a href="nurseFollowups.html" class="active"><span>🔁</span> Follow-Ups</a>
+      <a href="patientHistory.html"><span>📖</span> Patient History</a>
+      <a href="nurseReports.html"><span>📄</span> Reports</a>
+      <a href="nurseInventory.html"><span>💉</span> Supplies</a>
+      <a href="../login.html" onclick="logout()"><span>👋</span> Logout</a>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <h1><span>🔁</span> Follow-Up Management</h1>
+      <p>Track and manage patient follow-up appointments</p>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">Total Follow-Ups</div>
+        <div class="stat-value" id="totalCount">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" id="pendingCount" style="color: #ffaa00;">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value" id="completedCount" style="color: #00ffaa;">0</div>
+      </div>
+    </div>
+
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search by patient name or concern..." onkeyup="filterTable()" />
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Patient Name</th>
+            <th>Concern</th>
+            <th>Scheduled Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="followupTable">
+          <tr>
+            <td colspan="5" class="loading">Loading follow-up tasks...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="followupDetails" class="details-box">
+      <h3><span>📝</span> Follow-Up Review & Prescription</h3>
+      
+      <div class="info-grid">
+        <div class="info-item">
+          <strong>Patient</strong>
+          <span id="patientName">-</span>
+        </div>
+        <div class="info-item">
+          <strong>Concern / Reason</strong>
+          <span id="concernText">-</span>
+        </div>
+        <div class="info-item">
+          <strong>Scheduled Date</strong>
+          <span id="scheduledDate">-</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="prescription">Nurse Prescription (Reseta)</label>
+        <textarea id="prescription" placeholder="Write prescription and medical advice here..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="remarks">Nurse Remarks / Notes</label>
+        <textarea id="remarks" placeholder="Additional remarks or observations..."></textarea>
+      </div>
+
+      <button onclick="completeFollowupWithPrescription()">Complete Follow-Up & Save Prescription</button>
+    </div>
+  </div>
+
+  <script>
+    if (!localStorage.getItem("user")) window.location.href = "../login.html";
+    
+    const user = JSON.parse(localStorage.getItem("user"));
+    const role = user?.role;
+    
+    if (role !== "admin" && role !== "nurse") {
+      window.location.href = "../login.html";
+    }
+
+    let followupData = [];
+    let selectedFollowup = null;
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "../login.html";
+    }
+
+    function showAlert(message, type) {
+      const alertBox = document.getElementById("alertBox");
+      alertBox.textContent = message;
+      alertBox.className = `alert ${type} show`;
+      setTimeout(() => alertBox.classList.remove("show"), 4000);
+    }
+
+    function updateStats(data) {
+      const total = data.length;
+      const pending = data.filter(row => row.status === 'Pending').length;
+      const completed = data.filter(row => row.status === 'Completed').length;
+
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('pendingCount').textContent = pending;
+      document.getElementById('completedCount').textContent = completed;
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById("followupTable");
+      tbody.innerHTML = "";
+
+      if (data.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="loading">No follow-up tasks found.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      data.forEach(row => {
+        const statusClass = row.status === 'Pending' ? 'status-pending' : 'status-completed';
+        
+        const tr = document.createElement("tr");
+        tr.onclick = () => showFollowupDetails(row);
+        tr.innerHTML = `
+          <td><strong>${row.id}</strong></td>
+          <td>${row.full_name || 'Unknown Patient'}</td>
+          <td>${row.concern}</td>
+          <td>${row.scheduled_date}</td>
+          <td><span class="status-badge ${statusClass}">${row.status}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function showFollowupDetails(followup) {
+      selectedFollowup = followup;
+      const detailsBox = document.getElementById("followupDetails");
+      
+      if (followup.status === 'Completed') {
+        showAlert("This follow-up is already completed", "alert-error");
+        return;
+      }
+      
+      detailsBox.classList.add("show");
+      
+      document.getElementById("patientName").textContent = followup.full_name || 'Unknown';
+      document.getElementById("concernText").textContent = followup.concern;
+      document.getElementById("scheduledDate").textContent = followup.scheduled_date;
+      document.getElementById("prescription").value = followup.prescription || "";
+      document.getElementById("remarks").value = followup.nurse_remarks || "";
+      
+      // Scroll to details
+      detailsBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function filterTable() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = followupData.filter(row => 
+        (row.full_name && row.full_name.toLowerCase().includes(query)) || 
+        row.concern.toLowerCase().includes(query)
+      );
+      renderTable(filtered);
+    }
+
+    function completeFollowupWithPrescription() {
+      if (!selectedFollowup) {
+        showAlert("Please select a follow-up first", "alert-error");
+        return;
+      }
+
+      const prescription = document.getElementById("prescription").value.trim();
+      const remarks = document.getElementById("remarks").value.trim();
+
+      if (!prescription) {
+        showAlert("Please enter a prescription", "alert-error");
+        return;
+      }
+
+      fetch("../../backend/followups/complete_followup.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          followup_id: selectedFollowup.id,
+          prescription: prescription,
+          nurse_remarks: remarks
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          showAlert('Follow-up completed successfully!', 'alert-success');
+          setTimeout(() => {
+            location.reload();
+          }, 2000);
+        } else {
+          showAlert('Failed to complete follow-up: ' + (data.message || 'Unknown error'), 'alert-error');
+        }
+      })
+      .catch(error => {
+        console.error("Error:", error);
+        showAlert('Connection error. Please try again.', 'alert-error');
+      });
+    }
+
+    function loadFollowups() {
+      fetch("../../backend/followups/list.php")
+        .then(res => res.json())
+        .then(data => {
+          followupData = data;
+          updateStats(data);
+          renderTable(data);
+        })
+        .catch(error => {
+          console.error("Error fetching follow-ups:", error);
+          const tbody = document.getElementById("followupTable");
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" style="text-align: center; color: #ff6b6b;">
+                Error loading follow-up tasks. Please try again.
+              </td>
+            </tr>
+          `;
+        });
+    }
+
+    // Load follow-ups on page load
+    loadFollowups();
+  </script>
+</body>
+</html>

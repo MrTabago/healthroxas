@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appointments | BHW Panel</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    body {
+      display: flex;
+      background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1420 100%);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(0, 255, 200, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(123, 47, 247, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sidebar {
+      width: 280px;
+      height: 100vh;
+      background: rgba(20, 25, 45, 0.95);
+      backdrop-filter: blur(20px);
+      color: white;
+      position: fixed;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 4px 0 30px rgba(0, 255, 200, 0.1);
+      border-right: 1px solid rgba(0, 255, 200, 0.1);
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      padding: 35px 25px 25px;
+      border-bottom: 1px solid rgba(0, 255, 200, 0.15);
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.1), rgba(123, 47, 247, 0.1));
+    }
+
+    .sidebar h2 {
+      color: #00ffc8;
+      font-size: 22px;
+      font-weight: 800;
+      text-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 20px 0;
+    }
+
+    .sidebar a {
+      padding: 16px 25px;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin: 5px 15px;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar a:hover {
+      background: rgba(0, 255, 200, 0.1);
+      color: #00ffc8;
+      transform: translateX(5px);
+    }
+
+    .sidebar a.active {
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.2), rgba(0, 212, 255, 0.2));
+      color: #00ffc8;
+      box-shadow: 0 4px 15px rgba(0, 255, 200, 0.3);
+    }
+
+    .sidebar a span {
+      font-size: 20px;
+    }
+
+    .content {
+      margin-left: 280px;
+      padding: 40px;
+      width: calc(100% - 280px);
+      position: relative;
+      z-index: 1;
+    }
+
+    .page-header {
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(0, 255, 200, 0.2);
+    }
+
+    .page-header h2 {
+      color: #00ffc8;
+      font-size: 32px;
+      font-weight: 800;
+      text-shadow: 0 0 30px rgba(0, 255, 200, 0.5);
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 16px;
+    }
+
+    .form-container {
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 40px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .form-title {
+      color: #00ffc8;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 25px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    input, select, textarea {
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(0, 255, 200, 0.2);
+      border-radius: 12px;
+      color: white;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #00ffc8;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 4px rgba(0, 255, 200, 0.1);
+    }
+
+    button {
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #00ffc8, #00d4ff);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 15px rgba(0, 255, 200, 0.3);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(0, 255, 200, 0.5);
+    }
+
+    .table-container {
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.2), rgba(0, 212, 255, 0.2));
+      color: #00ffc8;
+      padding: 18px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: left;
+    }
+
+    tbody td {
+      padding: 16px 20px;
+      color: rgba(255, 255, 255, 0.8);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 14px;
+    }
+
+    tbody tr:hover {
+      background: rgba(0, 255, 200, 0.05);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .status-scheduled, .status-pending {
+      background: rgba(255, 170, 0, 0.2);
+      color: #ffaa00;
+      border: 1px solid rgba(255, 170, 0, 0.4);
+    }
+
+    .status-completed {
+      background: rgba(0, 255, 150, 0.2);
+      color: #00ffaa;
+      border: 1px solid rgba(0, 255, 150, 0.4);
+    }
+
+    .status-cancelled {
+      background: rgba(255, 50, 50, 0.2);
+      color: #ff6b6b;
+      border: 1px solid rgba(255, 50, 50, 0.4);
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-action {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+
+    .btn-complete {
+      background: rgba(0, 255, 150, 0.2);
+      color: #00ffaa;
+      border: 1px solid rgba(0, 255, 150, 0.3);
+    }
+
+    .btn-complete:hover {
+      background: rgba(0, 255, 150, 0.3);
+    }
+
+    .btn-followup {
+      background: rgba(123, 47, 247, 0.2);
+      color: #b47fff;
+      border: 1px solid rgba(123, 47, 247, 0.3);
+    }
+
+    .btn-followup:hover:not(:disabled) {
+      background: rgba(123, 47, 247, 0.3);
+    }
+
+    .btn-view {
+      background: rgba(0, 212, 255, 0.2);
+      color: #00d4ff;
+      border: 1px solid rgba(0, 212, 255, 0.3);
+    }
+
+    .btn-view:hover {
+      background: rgba(0, 212, 255, 0.3);
+    }
+
+    .btn-action:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .alert {
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-success {
+      background: rgba(0, 255, 150, 0.15);
+      border: 1px solid rgba(0, 255, 150, 0.3);
+      color: #00ffaa;
+    }
+
+    .alert-error {
+      background: rgba(255, 50, 50, 0.15);
+      border: 1px solid rgba(255, 50, 50, 0.3);
+      color: #ff6b6b;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: rgba(20, 25, 45, 0.95);
+      border: 1px solid rgba(0, 255, 200, 0.3);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 500px;
+      width: 90%;
+    }
+
+    .modal-header h2 {
+      color: #00ffc8;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 30px;
+    }
+
+    .modal-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .btn-cancel {
+      padding: 12px;
+      background: rgba(0, 255, 200, 0.1);
+      color: #00ffc8;
+      border: 2px solid rgba(0, 255, 200, 0.3);
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      padding: 12px;
+      background: linear-gradient(135deg, #00ffc8, #00d4ff);
+      color: #000;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Details Modal */
+    .details-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .details-modal.show {
+      display: flex;
+    }
+
+    .details-modal-content {
+      background: rgba(20, 25, 45, 0.98);
+      border: 1px solid rgba(0, 255, 200, 0.3);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 700px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .details-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(0, 255, 200, 0.2);
+    }
+
+    .details-modal-header h2 {
+      color: #00ffc8;
+      font-size: 26px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+    }
+
+    .close-modal-btn {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 50, 50, 0.2);
+      border: 2px solid rgba(255, 50, 50, 0.4);
+      border-radius: 50%;
+      color: #ff6b6b;
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .close-modal-btn:hover {
+      background: rgba(255, 50, 50, 0.4);
+      transform: rotate(90deg);
+    }
+
+    .info-section {
+      margin-bottom: 25px;
+    }
+
+    .info-section h3 {
+      color: #00d4ff;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .info-item {
+      background: rgba(0, 255, 200, 0.05);
+      padding: 12px 15px;
+      border-radius: 10px;
+      border-left: 3px solid #00ffc8;
+    }
+
+    .info-item strong {
+      color: rgba(0, 255, 200, 0.8);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .info-item span {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .prescription-box {
+      background: rgba(0, 255, 200, 0.05);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-left: 4px solid #00ffc8;
+      padding: 20px;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.8;
+      white-space: pre-wrap;
+      font-size: 15px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .prescription-box::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .prescription-box::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .prescription-box::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 200, 0.3);
+      border-radius: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+      .content {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px;
+      }
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>🩺 BHW Panel</h2>
+    </div>
+    <div class="sidebar-nav">
+      <a href="bhwDashboard.html"><span>🏠</span> Dashboard</a>
+      <a href="bhw_patient.html"><span>👥</span> Assigned Patients</a>
+      <a href="bhw_appointment.html" class="active"><span>📅</span> Appointments</a>
+      <a href="bhw_inventory.html"><span>📦</span> Inventory</a>
+      <a href="bhwFollowups.html"><span>🔁</span> Follow-Ups</a>
+      <a href="patient_history.html"><span>📖</span> View History</a>
+      <a href="../login.html" onclick="logout()"><span>👋</span> Logout</a>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <h2>📅 Appointment Management</h2>
+      <p>Schedule and manage patient appointments</p>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div class="form-container">
+      <h3 class="form-title">➕ Schedule New Appointment</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Patient ID</label>
+          <input type="number" id="patient_id" placeholder="Enter patient ID" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Appointment Date</label>
+          <input type="date" id="appointment_date" />
+        </div>
+        <div class="form-group">
+          <label>Service Type</label>
+          <input type="text" id="service_type" placeholder="e.g., Checkup, Vaccination" />
+        </div>
+      </div>
+      <button onclick="schedule()">Book Appointment</button>
+    </div>
+
+    <h3 class="form-title">🗓️ Appointments List</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Patient ID</th>
+            <th>Service Type</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="apptTable">
+          <tr>
+            <td colspan="6" style="text-align: center; color: rgba(255,255,255,0.5);">Loading...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Follow-up Modal -->
+  <div class="modal" id="followupModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📋 Schedule Follow-up</h2>
+      </div>
+
+      <div class="form-group">
+        <label>Patient ID</label>
+        <input type="text" id="followup_patient_id" readonly>
+      </div>
+
+      <div class="form-group" style="margin-top: 15px;">
+        <label>Concern / Reason</label>
+        <textarea id="followup_concern" rows="3" placeholder="Enter follow-up reason..."></textarea>
+      </div>
+
+      <div class="form-group" style="margin-top: 15px;">
+        <label>Scheduled Date</label>
+        <input type="date" id="followup_date">
+      </div>
+
+      <div class="modal-buttons">
+        <button class="btn-cancel" onclick="closeFollowupModal()">Cancel</button>
+        <button class="btn-submit" onclick="saveFollowup()">Schedule Follow-up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appointment Details Modal -->
+  <div class="details-modal" id="appointmentDetailsModal">
+    <div class="details-modal-content">
+      <div class="details-modal-header">
+        <h2><span>📋</span> Appointment Details</h2>
+        <button class="close-modal-btn" onclick="closeAppointmentDetailsModal()">&times;</button>
+      </div>
+      
+      <div class="info-section">
+        <h3>Patient Information</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <strong>Patient Name</strong>
+            <span id="modal-patient-name">-</span>
+          </div>
+          <div class="info-item">
+            <strong>Patient ID</strong>
+            <span id="modal-patient-id">-</span>
+          </div>
+          <div class="info-item">
+            <strong>Service Type</strong>
+            <span id="modal-service">-</span>
+          </div>
+          <div class="info-item">
+            <strong>Date</strong>
+            <span id="modal-date">-</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="info-section">
+        <h3>💊 Nurse Prescription (Reseta)</h3>
+        <div class="prescription-box" id="modal-prescription">No prescription available</div>
+      </div>
+      
+      <div class="info-section" id="remarks-section">
+        <h3>📝 Nurse Remarks</h3>
+        <div class="prescription-box" id="modal-remarks">No remarks</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (!localStorage.getItem("user")) window.location.href = "../login.html";
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "../login.html";
+    }
+
+    function showAlert(message, type) {
+      const alertBox = document.getElementById("alertBox");
+      alertBox.textContent = message;
+      alertBox.className = `alert ${type} show`;
+      setTimeout(() => alertBox.classList.remove("show"), 4000);
+    }
+
+    function fetchAppointments() {
+      fetch("../../backend/appointments/list.php")
+        .then(res => res.json())
+        .then(data => {
+          const table = document.getElementById("apptTable");
+          table.innerHTML = "";
+          
+          if (data.length === 0) {
+            table.innerHTML = '<tr><td colspan="6" style="text-align:center;color:rgba(255,255,255,0.5);">No appointments found.</td></tr>';
+            return;
+          }
+
+          data.forEach(a => {
+            const status = a.status.toUpperCase();
+            
+            let statusClass = 'status-pending';
+            if (status === 'COMPLETED') statusClass = 'status-completed';
+            if (status === 'CANCELLED') statusClass = 'status-cancelled';
+            if (status === 'SCHEDULED') statusClass = 'status-scheduled';
+
+            let actions = '';
+            
+            if (status === 'PENDING' || status === 'SCHEDULED') {
+              actions = `
+                <div class="action-btns">
+                  <button class="btn-action btn-complete" onclick="completeAppointment(${a.id})">Complete</button>
+                </div>
+              `;
+            } else if (status === 'COMPLETED') {
+              if (a.has_followup) {
+                actions = `
+                  <div class="action-btns">
+                    <button class="btn-action btn-view" onclick="viewAppointmentDetails(${a.id})">View Details</button>
+                  </div>
+                `;
+              } else {
+                actions = `
+                  <div class="action-btns">
+                    <button class="btn-action btn-view" onclick="viewAppointmentDetails(${a.id})" style="margin-right: 5px;">View Details</button>
+                    <button class="btn-action btn-followup" id="followup-btn-${a.id}" onclick="openFollowupModal(${a.patient_id}, ${a.id})">+ Follow-up</button>
+                  </div>
+                `;
+              }
+            } else if (status === 'CANCELLED') {
+              actions = '<span style="color: rgba(255,255,255,0.4); font-size: 12px;">No actions</span>';
+            }
+
+            table.innerHTML += `<tr>
+              <td><strong>${a.id}</strong></td>
+              <td>${a.patient_id}</td>
+              <td>${a.service_type}</td>
+              <td>${a.appointment_date}</td>
+              <td><span class="status-badge ${statusClass}">${a.status}</span></td>
+              <td>${actions}</td>
+            </tr>`;
+          });
+        })
+        .catch(error => {
+          console.error("Error:", error);
+          document.getElementById("apptTable").innerHTML = 
+            '<tr><td colspan="6" style="text-align:center;color:#ff6b6b;">Error loading appointments</td></tr>';
+        });
+    }
+
+    function schedule() {
+      const patientId = document.getElementById("patient_id").value;
+      const appointmentDate = document.getElementById("appointment_date").value;
+      const serviceType = document.getElementById("service_type").value;
+
+      if (!patientId || !appointmentDate || !serviceType) {
+        showAlert("Please fill in all fields", "alert-error");
+        return;
+      }
+
+      fetch("../../backend/appointments/schedule.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patient_id: patientId,
+          service_type: serviceType,
+          appointment_date: appointmentDate
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          showAlert("Appointment scheduled successfully!", "alert-success");
+          fetchAppointments();
+          clearFields();
+        } else {
+          showAlert(data.message || "Booking failed", "alert-error");
+        }
+      })
+      .catch(error => {
+        console.error("Error:", error);
+        showAlert("Connection error. Please try again.", "alert-error");
+      });
+    }
+
+    function completeAppointment(appointmentId) {
+      if (!confirm("Mark this appointment as completed?")) return;
+
+      fetch("../../backend/appointments/complete.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ appointment_id: appointmentId })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          showAlert("Appointment marked as completed!", "alert-success");
+          fetchAppointments();
+        } else {
+          showAlert(data.message || "Failed to complete appointment", "alert-error");
+        }
+      })
+      .catch(error => {
+        console.error("Complete Error:", error);
+        showAlert("Connection error. Please check your backend.", "alert-error");
+      });
+    }
+
+    let currentPatientId = null;
+    let currentAppointmentId = null;
+
+    function openFollowupModal(patientId, appointmentId) {
+      currentPatientId = patientId;
+      currentAppointmentId = appointmentId;
+      document.getElementById("followup_patient_id").value = patientId;
+      document.getElementById("followup_concern").value = "";
+      
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      document.getElementById("followup_date").value = tomorrow.toISOString().split('T')[0];
+      document.getElementById("followup_date").min = tomorrow.toISOString().split('T')[0];
+      
+      document.getElementById("followupModal").classList.add("show");
+    }
+
+    function closeFollowupModal() {
+      document.getElementById("followupModal").classList.remove("show");
+      currentPatientId = null;
+      currentAppointmentId = null;
+    }
+
+    function saveFollowup() {
+      const concern = document.getElementById("followup_concern").value.trim();
+      const scheduledDate = document.getElementById("followup_date").value;
+
+      if (!concern || !scheduledDate) {
+        showAlert("Please fill in all fields", "alert-error");
+        return;
+      }
+
+      const followupBtn = document.getElementById(`followup-btn-${currentAppointmentId}`);
+      if (followupBtn) {
+        followupBtn.disabled = true;
+        followupBtn.textContent = 'Saving...';
+      }
+
+      fetch("../../backend/followups/create_followup.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patient_id: currentPatientId,
+          concern: concern,
+          scheduled_date: scheduledDate
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          showAlert("Follow-up scheduled successfully!", "alert-success");
+          closeFollowupModal();
+          fetchAppointments();
+        } else {
+          showAlert(data.message || "Failed to schedule follow-up", "alert-error");
+          if (followupBtn) {
+            followupBtn.disabled = false;
+            followupBtn.textContent = '+ Follow-up';
+          }
+        }
+      })
+      .catch(error => {
+        console.error("Error:", error);
+        showAlert("Connection error", "alert-error");
+        if (followupBtn) {
+          followupBtn.disabled = false;
+          followupBtn.textContent = '+ Follow-up';
+        }
+      });
+    }
+
+    // VIEW APPOINTMENT DETAILS
+    function viewAppointmentDetails(appointmentId) {
+      fetch(`../../backend/appointments/get_details.php?id=${appointmentId}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            showAppointmentDetailsModal(data.appointment);
+          } else {
+            showAlert(data.message || 'Failed to load details', 'alert-error');
+          }
+        })
+        .catch(error => {
+          console.error("Error:", error);
+          showAlert('Connection error', 'alert-error');
+        });
+    }
+
+    function showAppointmentDetailsModal(appointment) {
+      document.getElementById('modal-patient-name').textContent = appointment.full_name || 'Unknown';
+      document.getElementById('modal-patient-id').textContent = appointment.patient_id;
+      document.getElementById('modal-service').textContent = appointment.service_type;
+      document.getElementById('modal-date').textContent = appointment.appointment_date;
+      document.getElementById('modal-prescription').textContent = appointment.prescription || 'No prescription available';
+      
+      const remarksSection = document.getElementById('remarks-section');
+      if (appointment.nurse_remarks) {
+        document.getElementById('modal-remarks').textContent = appointment.nurse_remarks;
+        remarksSection.style.display = 'block';
+      } else {
+        remarksSection.style.display = 'none';
+      }
+      
+      document.getElementById('appointmentDetailsModal').classList.add('show');
+    }
+
+    function closeAppointmentDetailsModal() {
+      document.getElementById('appointmentDetailsModal').classList.remove('show');
+    }
+
+    // Close modals when clicking outside
+    document.addEventListener('click', function(e) {
+      const followupModal = document.getElementById('followupModal');
+      const detailsModal = document.getElementById('appointmentDetailsModal');
+      
+      if (e.target === followupModal) {
+        closeFollowupModal();
+      }
+      if (e.target === detailsModal) {
+        closeAppointmentDetailsModal();
+      }
+    });
+
+    function clearFields() {
+      document.getElementById("patient_id").value = "";
+      document.getElementById("appointment_date").value = "";
+      document.getElementById("service_type").value = "";
+    }
+
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById("appointment_date").setAttribute('min', today);
+
+    fetchAppointments();
+  </script>
+</body>
+</html>

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BHW List | Barangay Health Care</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    body {
+      display: flex;
+      background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1420 100%);
+      min-height: 100vh;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(0, 255, 200, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(123, 47, 247, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sidebar {
+      width: 280px;
+      height: 100vh;
+      background: rgba(20, 25, 45, 0.95);
+      backdrop-filter: blur(20px);
+      color: white;
+      position: fixed;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 4px 0 30px rgba(0, 255, 200, 0.1);
+      border-right: 1px solid rgba(0, 255, 200, 0.1);
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      padding: 35px 25px 25px;
+      border-bottom: 1px solid rgba(0, 255, 200, 0.15);
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.1), rgba(123, 47, 247, 0.1));
+    }
+
+    .sidebar h2 {
+      color: #00ffc8;
+      font-size: 22px;
+      font-weight: 800;
+      text-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 20px 0;
+    }
+
+    .sidebar a {
+      padding: 16px 25px;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin: 5px 15px;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar a:hover {
+      background: rgba(0, 255, 200, 0.1);
+      color: #00ffc8;
+      transform: translateX(5px);
+    }
+
+    .sidebar a.active {
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.2), rgba(0, 212, 255, 0.2));
+      color: #00ffc8;
+      box-shadow: 0 4px 15px rgba(0, 255, 200, 0.3);
+    }
+
+    .sidebar a span {
+      font-size: 20px;
+    }
+
+    .content {
+      margin-left: 280px;
+      padding: 40px;
+      width: calc(100% - 280px);
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-section {
+      margin-bottom: 40px;
+      padding: 35px;
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-section h1 {
+      color: #00ffc8;
+      font-size: 36px;
+      font-weight: 800;
+      text-shadow: 0 0 30px rgba(0, 255, 200, 0.5);
+    }
+
+    .btn-add {
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #00ffc8, #00d4ff);
+      color: #000;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 255, 200, 0.3);
+    }
+
+    .btn-add:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 255, 200, 0.5);
+    }
+
+    .search-bar {
+      margin-bottom: 30px;
+      padding: 20px 30px;
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-radius: 20px;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(0, 255, 200, 0.2);
+      border-radius: 12px;
+      color: white;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .search-bar input:focus {
+      outline: none;
+      border-color: #00ffc8;
+      box-shadow: 0 0 0 4px rgba(0, 255, 200, 0.1);
+    }
+
+    .table-container {
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-radius: 20px;
+      padding: 30px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      color: #00ffc8;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 1px;
+      padding: 15px;
+      text-align: left;
+      border-bottom: 2px solid rgba(0, 255, 200, 0.3);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(0, 255, 200, 0.05);
+    }
+
+    tbody td {
+      padding: 18px 15px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 15px;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-edit, .btn-delete {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-edit {
+      background: rgba(0, 136, 255, 0.2);
+      color: #0088ff;
+      border: 1px solid rgba(0, 136, 255, 0.3);
+    }
+
+    .btn-edit:hover {
+      background: rgba(0, 136, 255, 0.3);
+    }
+
+    .btn-delete {
+      background: rgba(255, 50, 50, 0.2);
+      color: #ff6b6b;
+      border: 1px solid rgba(255, 50, 50, 0.3);
+    }
+
+    .btn-delete:hover {
+      background: rgba(255, 50, 50, 0.3);
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: rgba(20, 25, 45, 0.95);
+      border: 1px solid rgba(0, 255, 200, 0.3);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 500px;
+      width: 90%;
+    }
+
+    .modal-header h2 {
+      color: #00ffc8;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(0, 255, 200, 0.2);
+      border-radius: 10px;
+      color: white;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #00ffc8;
+      box-shadow: 0 0 0 4px rgba(0, 255, 200, 0.1);
+    }
+
+    .modal-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .btn-cancel {
+      padding: 12px;
+      background: rgba(0, 255, 200, 0.1);
+      color: #00ffc8;
+      border: 2px solid rgba(0, 255, 200, 0.3);
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-cancel:hover {
+      background: rgba(0, 255, 200, 0.15);
+    }
+
+    .btn-submit {
+      padding: 12px;
+      background: linear-gradient(135deg, #00ffc8, #00d4ff);
+      color: #000;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 255, 200, 0.5);
+    }
+
+    .message {
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .message.success {
+      background: rgba(0, 255, 136, 0.15);
+      border: 1px solid rgba(0, 255, 136, 0.3);
+      color: #00ff88;
+    }
+
+    .message.error {
+      background: rgba(255, 50, 50, 0.15);
+      border: 1px solid rgba(255, 50, 50, 0.3);
+      color: #ff6b6b;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+      .content {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px;
+      }
+      .header-section {
+        flex-direction: column;
+        gap: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>🩺 BHW Panel</h2>
+    </div>
+    <div class="sidebar-nav">
+      <a href="bhwDashboard.html"><span>🏠</span> Dashboard</a>
+      <a href="bhw_patient.html"><span>👥</span> Assigned Patients</a>
+      <a href="bhw_appointment.html"><span>📅</span> Appointments</a>
+      <a href="bhw_inventory.html"><span>📦</span> Inventory</a>
+      <a href="bhwFollowups.html"><span>🔁</span> Follow-Ups</a>
+      <a href="patient_history.html"><span>📖</span> View History</a>
+      <a href="bhw_list.html" class="active"><span>👤</span> BHW List</a>
+      <a href="../login.html" onclick="logout()"><span>👋</span> Logout</a>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="header-section">
+      <h1>👤 BHW List</h1>
+      <button class="btn-add" onclick="openAddModal()">+ Add New BHW</button>
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="🔍 Search by BHW ID or Name..." onkeyup="filterTable()">
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>BHW ID</th>
+            <th>Full Name</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="bhwTableBody">
+          <tr>
+            <td colspan="3" style="text-align: center; color: rgba(255,255,255,0.5);">Loading...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div class="modal" id="bhwModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New BHW</h2>
+      </div>
+
+      <form id="bhwForm">
+        <input type="hidden" id="formMode" value="add">
+        <input type="hidden" id="originalBhwId">
+
+        <div class="form-group">
+          <label>BHW ID *</label>
+          <input type="text" id="bhwId" required>
+        </div>
+
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="fullName" required>
+        </div>
+
+        <div class="modal-buttons">
+          <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Check authentication
+    if (!localStorage.getItem("user")) {
+      window.location.href = "../login.html";
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "../login.html";
+    }
+
+    // API Base URL - UPDATED FOR YOUR SETUP
+    const API_BASE = '../../backend/bhw';
+
+    // Load BHW list
+    function loadBHWList() {
+      console.log('Fetching from:', API_BASE + '/get_bhw_list.php');
+      
+      fetch(API_BASE + '/get_bhw_list.php')
+        .then(res => {
+          console.log('Response status:', res.status);
+          return res.json();
+        })
+        .then(data => {
+          console.log('Data received:', data);
+          if (data.success) {
+            renderTable(data.bhw_list);
+          } else {
+            showMessage(data.message || "Error loading BHW list", "error");
+          }
+        })
+        .catch(error => {
+          console.error("Error:", error);
+          showMessage("Connection error: " + error.message, "error");
+        });
+    }
+
+    function renderTable(bhwList) {
+      const tbody = document.getElementById("bhwTableBody");
+      if (bhwList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: rgba(255,255,255,0.5);">No BHW records found. Click "+ Add New BHW" to add one.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = bhwList.map(bhw => `
+        <tr>
+          <td>${bhw.bhw_id}</td>
+          <td>${bhw.full_name}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-edit" onclick='editBHW(${JSON.stringify(bhw)})'>Edit</button>
+              <button class="btn-delete" onclick="deleteBHW('${bhw.bhw_id}', '${bhw.full_name}')">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filterTable() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const rows = document.querySelectorAll("#bhwTableBody tr");
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(query) ? "" : "none";
+      });
+    }
+
+    function openAddModal() {
+      document.getElementById("modalTitle").textContent = "Add New BHW";
+      document.getElementById("formMode").value = "add";
+      document.getElementById("bhwForm").reset();
+      document.getElementById("bhwId").disabled = false;
+      document.getElementById("bhwModal").classList.add("show");
+    }
+
+    function editBHW(bhw) {
+      document.getElementById("modalTitle").textContent = "Edit BHW";
+      document.getElementById("formMode").value = "edit";
+      document.getElementById("originalBhwId").value = bhw.bhw_id;
+      document.getElementById("bhwId").value = bhw.bhw_id;
+      document.getElementById("bhwId").disabled = true;
+      document.getElementById("fullName").value = bhw.full_name;
+      document.getElementById("bhwModal").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("bhwModal").classList.remove("show");
+      document.getElementById("bhwId").disabled = false;
+      document.getElementById("bhwForm").reset();
+    }
+
+    // Form submission
+    document.getElementById("bhwForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      
+      const mode = document.getElementById("formMode").value;
+      const bhwId = document.getElementById("bhwId").value;
+      const fullName = document.getElementById("fullName").value;
+
+      const endpoint = mode === "add" ? "add_bhw.php" : "update_bhw.php";
+      
+      console.log('Submitting to:', API_BASE + '/' + endpoint);
+      
+      fetch(API_BASE + '/' + endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bhw_id: bhwId, full_name: fullName })
+      })
+        .then(res => res.json())
+        .then(data => {
+          console.log('Response:', data);
+          if (data.success) {
+            showMessage(data.message, "success");
+            closeModal();
+            loadBHWList();
+          } else {
+            showMessage(data.message || "Error saving BHW", "error");
+          }
+        })
+        .catch(error => {
+          console.error("Error:", error);
+          showMessage("Connection error: " + error.message, "error");
+        });
+    });
+
+    function deleteBHW(bhwId, fullName) {
+      if (!confirm(`Are you sure you want to delete "${fullName}"?`)) {
+        return;
+      }
+
+      console.log('Deleting:', API_BASE + '/delete_bhw.php');
+      
+      fetch(API_BASE + '/delete_bhw.php', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bhw_id: bhwId })
+      })
+        .then(res => res.json())
+        .then(data => {
+          console.log('Response:', data);
+          if (data.success) {
+            showMessage(data.message, "success");
+            loadBHWList();
+          } else {
+            showMessage(data.message || "Error deleting BHW", "error");
+          }
+        })
+        .catch(error => {
+          console.error("Error:", error);
+          showMessage("Connection error: " + error.message, "error");
+        });
+    }
+
+    function showMessage(text, type) {
+      const messageEl = document.getElementById("message");
+      messageEl.textContent = (type === 'success' ? '✅ ' : '❌ ') + text;
+      messageEl.className = `message ${type} show`;
+      setTimeout(() => {
+        messageEl.classList.remove("show");
+      }, 4000);
+    }
+
+    // Load data on page load
+    window.addEventListener("DOMContentLoaded", loadBHWList);
+
+    // Close modal when clicking outside
+    document.getElementById("bhwModal").addEventListener("click", function(e) {
+      if (e.target === this) closeModal();
+    });
+  </script>
+</body>
+</html>

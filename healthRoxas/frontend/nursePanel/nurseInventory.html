@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nurse | Supplies Inventory</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    body {
+      display: flex;
+      background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1420 100%);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(0, 255, 200, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(123, 47, 247, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sidebar {
+      width: 280px;
+      height: 100vh;
+      background: rgba(20, 25, 45, 0.95);
+      backdrop-filter: blur(20px);
+      color: white;
+      position: fixed;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 4px 0 30px rgba(0, 255, 200, 0.1);
+      border-right: 1px solid rgba(0, 255, 200, 0.1);
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 200, 0.3);
+      border-radius: 10px;
+    }
+
+    .sidebar-header {
+      padding: 35px 25px 25px;
+      border-bottom: 1px solid rgba(0, 255, 200, 0.15);
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.1), rgba(123, 47, 247, 0.1));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(0, 255, 200, 0.1) 0%, transparent 70%);
+      animation: pulse 4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .sidebar h2 {
+      color: #00ffc8;
+      font-size: 22px;
+      font-weight: 800;
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 20px 0;
+    }
+
+    .sidebar a {
+      padding: 16px 25px;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin: 5px 15px;
+      border-radius: 12px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar a::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 255, 200, 0.1), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .sidebar a:hover::before {
+      left: 100%;
+    }
+
+    .sidebar a:hover {
+      background: rgba(0, 255, 200, 0.1);
+      color: #00ffc8;
+      transform: translateX(5px);
+      box-shadow: 0 0 20px rgba(0, 255, 200, 0.2);
+    }
+
+    .sidebar a.active {
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.2), rgba(0, 212, 255, 0.2));
+      color: #00ffc8;
+      box-shadow: 0 4px 15px rgba(0, 255, 200, 0.3);
+    }
+
+    .sidebar a span {
+      font-size: 20px;
+    }
+
+    .content {
+      margin-left: 280px;
+      padding: 40px;
+      width: calc(100% - 280px);
+      animation: fadeIn 0.8s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(0, 255, 200, 0.2);
+    }
+
+    .page-header h2 {
+      color: #00ffc8;
+      font-size: 32px;
+      font-weight: 800;
+      text-shadow: 0 0 30px rgba(0, 255, 200, 0.5);
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 16px;
+    }
+
+    .form-container {
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    input, select {
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(0, 255, 200, 0.2);
+      border-radius: 12px;
+      color: white;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #00ffc8;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 4px rgba(0, 255, 200, 0.1);
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    button {
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #00ffc8, #00d4ff);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 15px rgba(0, 255, 200, 0.3);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(0, 255, 200, 0.5);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .section-title {
+      color: #00ffc8;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+    }
+
+    .table-container {
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.2), rgba(0, 212, 255, 0.2));
+      color: #00ffc8;
+      padding: 18px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: left;
+      border-bottom: 2px solid rgba(0, 255, 200, 0.3);
+    }
+
+    tbody td {
+      padding: 16px 20px;
+      color: rgba(255, 255, 255, 0.8);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 14px;
+    }
+
+    tbody tr {
+      transition: all 0.3s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(0, 255, 200, 0.05);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Status styling */
+    tr.low-stock {
+      background: rgba(255, 150, 0, 0.1);
+    }
+
+    tr.low-stock td {
+      color: #ffaa00 !important;
+    }
+
+    tr.expired {
+      background: rgba(255, 50, 50, 0.1);
+    }
+
+    tr.expired td {
+      color: #ff6b6b !important;
+    }
+
+    tr.normal {
+      background: rgba(0, 255, 150, 0.05);
+    }
+
+    tr.normal td {
+      color: #00ffaa !important;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-normal {
+      background: rgba(0, 255, 150, 0.2);
+      color: #00ffaa;
+      border: 1px solid rgba(0, 255, 150, 0.4);
+    }
+
+    .status-low {
+      background: rgba(255, 150, 0, 0.2);
+      color: #ffaa00;
+      border: 1px solid rgba(255, 150, 0, 0.4);
+    }
+
+    .status-expired {
+      background: rgba(255, 50, 50, 0.2);
+      color: #ff6b6b;
+      border: 1px solid rgba(255, 50, 50, 0.4);
+    }
+
+    .action-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+      margin-right: 8px;
+    }
+
+    .dispose-btn {
+      background: linear-gradient(135deg, #ff6b6b, #ff5252);
+      box-shadow: 0 2px 10px rgba(255, 107, 107, 0.3);
+    }
+
+    .dispose-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(255, 107, 107, 0.5);
+    }
+
+    .request-btn {
+      background: linear-gradient(135deg, #ffaa00, #ff8800);
+      box-shadow: 0 2px 10px rgba(255, 170, 0, 0.3);
+    }
+
+    .request-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(255, 170, 0, 0.5);
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar {
+        width: 250px;
+      }
+      .content {
+        margin-left: 250px;
+        width: calc(100% - 250px);
+        padding: 30px 20px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+      .content {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .page-header h2 {
+        font-size: 24px;
+      }
+      table {
+        font-size: 12px;
+      }
+      thead th, tbody td {
+        padding: 12px 10px;
+      }
+    }
+
+    /* Alert message */
+    .alert {
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      animation: slideDown 0.4s ease;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-success {
+      background: rgba(0, 255, 150, 0.15);
+      border: 1px solid rgba(0, 255, 150, 0.3);
+      color: #00ffaa;
+    }
+
+    .alert-error {
+      background: rgba(255, 50, 50, 0.15);
+      border: 1px solid rgba(255, 50, 50, 0.3);
+      color: #ff6b6b;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>👩‍⚕️ Nurse Panel</h2>
+    </div>
+    <div class="sidebar-nav">
+      <a href="nurse_Dashboard.html"><span>🏠</span> Dashboard</a>
+      <a href="nurse_Patients.html"><span>👥</span> Appointments</a>
+      <a href="nurseFollowups.html"><span>🔁</span> Follow-Ups</a>
+      <a href="patientHistory.html"><span>📖</span> Patient History</a>
+      <a href="nurseReports.html"><span>📄</span> Reports</a>
+      <a href="nurseInventory.html" class="active"><span>💉</span> Supplies</a>
+      <a href="../login.html" onclick="logout()"><span>👋</span> Logout</a>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <h2>💊 Medical Supplies Inventory</h2>
+      <p>Manage and track medical supplies and equipment</p>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div class="form-container">
+      <h3 class="section-title">➕ Add New Supply</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Item Name</label>
+          <input type="text" id="item_name" placeholder="Enter item name" />
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input type="number" id="quantity" placeholder="Enter quantity" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Unit</label>
+          <input type="text" id="unit" placeholder="e.g., pcs, boxes" />
+        </div>
+        <div class="form-group">
+          <label>Expiration Date</label>
+          <input type="date" id="expiration_date" />
+        </div>
+      </div>
+      <button onclick="addSupply()">Add Supply</button>
+    </div>
+
+    <h3 class="section-title">📦 Inventory List</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Item Name</th>
+            <th>Quantity</th>
+            <th>Unit</th>
+            <th>Expiry Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="supplyTable">
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 40px; color: rgba(255, 255, 255, 0.5);">
+              Loading supplies...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    if (!localStorage.getItem("user")) location.href = "login.html";
+
+    function logout() {
+      localStorage.clear();
+      location.href = "login.html";
+    }
+
+    function showAlert(message, type) {
+      const alertBox = document.getElementById("alertBox");
+      alertBox.textContent = message;
+      alertBox.className = `alert ${type} show`;
+      
+      setTimeout(() => {
+        alertBox.classList.remove("show");
+      }, 4000);
+    }
+
+    function fetchSupplies() {
+      fetch("../../backend/supplies/list.php")
+        .then(res => res.json())
+        .then(data => {
+          const table = document.getElementById("supplyTable");
+          table.innerHTML = "";
+          
+          if (data.length === 0) {
+            table.innerHTML = `
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 40px; color: rgba(255, 255, 255, 0.5);">
+                  No supplies found. Add your first supply above.
+                </td>
+              </tr>
+            `;
+            return;
+          }
+
+          const today = new Date();
+
+          data.forEach(item => {
+            const exp = new Date(item.expiration_date);
+            const isExpired = exp < today;
+            const isLow = item.quantity <= 3;
+
+            let status = "Normal";
+            let statusClass = "status-normal";
+            let rowClass = "normal";
+            let action = "";
+
+            if (isExpired) {
+              status = "Expired";
+              statusClass = "status-expired";
+              rowClass = "expired";
+              action = `<button class="action-btn dispose-btn" onclick="dispose(${item.id})">Dispose</button>`;
+            } else if (isLow) {
+              status = "Low Stock";
+              statusClass = "status-low";
+              rowClass = "low-stock";
+              action = `<button class="action-btn request-btn" onclick="request(${item.id}, '${item.item_name}')">Request</button>`;
+            }
+
+            table.innerHTML += `
+              <tr class="${rowClass}">
+                <td>${item.id}</td>
+                <td><strong>${item.item_name}</strong></td>
+                <td>${item.quantity}</td>
+                <td>${item.unit}</td>
+                <td>${item.expiration_date}</td>
+                <td><span class="status-badge ${statusClass}">${status}</span></td>
+                <td>${action}</td>
+              </tr>
+            `;
+          });
+        })
+        .catch(error => {
+          console.error("Error fetching supplies:", error);
+          const table = document.getElementById("supplyTable");
+          table.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 40px; color: #ff6b6b;">
+                Error loading supplies. Please try again.
+              </td>
+            </tr>
+          `;
+        });
+    }
+
+    function addSupply() {
+      const itemName = document.getElementById("item_name").value;
+      const quantity = document.getElementById("quantity").value;
+      const unit = document.getElementById("unit").value;
+      const expirationDate = document.getElementById("expiration_date").value;
+
+      if (!itemName || !quantity || !unit || !expirationDate) {
+        showAlert("Please fill in all fields", "alert-error");
+        return;
+      }
+
+      const payload = {
+        item_name: itemName,
+        quantity: quantity,
+        unit: unit,
+        expiration_date: expirationDate,
+      };
+
+      fetch("../../backend/supplies/add.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          showAlert("Supply added successfully!", "alert-success");
+          document.getElementById("item_name").value = "";
+          document.getElementById("quantity").value = "";
+          document.getElementById("unit").value = "";
+          document.getElementById("expiration_date").value = "";
+          fetchSupplies();
+        } else {
+          showAlert("Failed to add supply. Please try again.", "alert-error");
+        }
+      })
+      .catch(error => {
+        console.error("Error adding supply:", error);
+        showAlert("Server error. Please try again.", "alert-error");
+      });
+    }
+
+    function dispose(id) {
+      if (confirm("Are you sure you want to dispose this expired item?")) {
+        fetch(`../../backend/supplies/dispose.php?id=${id}`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              showAlert("Item disposed successfully", "alert-success");
+              fetchSupplies();
+            } else {
+              showAlert("Failed to dispose item", "alert-error");
+            }
+          })
+          .catch(error => {
+            console.error("Error disposing item:", error);
+            showAlert("Server error. Please try again.", "alert-error");
+          });
+      }
+    }
+
+    function request(id, itemName) {
+      showAlert(`Request sent to barangay health head for: ${itemName}`, "alert-success");
+      // You can add actual backend call here for request tracking
+      console.log("Request sent for item ID:", id, "Item:", itemName);
+    }
+
+    // Initial load
+    fetchSupplies();
+  </script>
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barangay Official | Dashboard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    body {
+      display: flex;
+      background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1420 100%);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(0, 255, 200, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(123, 47, 247, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sidebar {
+      width: 280px;
+      height: 100vh;
+      background: rgba(20, 25, 45, 0.95);
+      backdrop-filter: blur(20px);
+      color: white;
+      position: fixed;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 4px 0 30px rgba(0, 255, 200, 0.1);
+      border-right: 1px solid rgba(0, 255, 200, 0.1);
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      padding: 35px 25px 25px;
+      border-bottom: 1px solid rgba(0, 255, 200, 0.15);
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.1), rgba(123, 47, 247, 0.1));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar h2 {
+      color: #00ffc8;
+      font-size: 22px;
+      font-weight: 800;
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 20px 0;
+    }
+
+    .sidebar a {
+      padding: 16px 25px;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin: 5px 15px;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar a:hover {
+      background: rgba(0, 255, 200, 0.1);
+      color: #00ffc8;
+      transform: translateX(5px);
+    }
+
+    .sidebar a.active {
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.2), rgba(0, 212, 255, 0.2));
+      color: #00ffc8;
+      box-shadow: 0 4px 15px rgba(0, 255, 200, 0.3);
+    }
+
+    .sidebar a span {
+      font-size: 20px;
+    }
+
+    .content {
+      margin-left: 280px;
+      padding: 40px;
+      width: calc(100% - 280px);
+      animation: fadeIn 0.8s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(0, 255, 200, 0.2);
+    }
+
+    .page-header h1 {
+      color: #00ffc8;
+      font-size: 36px;
+      font-weight: 800;
+      text-shadow: 0 0 30px rgba(0, 255, 200, 0.5);
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-radius: 20px;
+      padding: 30px;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 50px rgba(0, 255, 200, 0.4);
+    }
+
+    .stat-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .stat-card-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.2), rgba(123, 47, 247, 0.2));
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 4px 15px rgba(0, 255, 200, 0.3);
+    }
+
+    .stat-card-title {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .stat-card-value {
+      color: #00ffc8;
+      font-size: 42px;
+      font-weight: 800;
+      text-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+    }
+
+    .stat-card-subtitle {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .section-title {
+      color: #00ffc8;
+      font-size: 24px;
+      font-weight: 700;
+      margin: 40px 0 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 0 0 20px rgba(0, 255, 200, 0.5);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+
+    .info-card {
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .info-card-title {
+      color: #00ffc8;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bhw-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bhw-item {
+      background: rgba(0, 255, 200, 0.05);
+      padding: 14px 18px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 3px solid rgba(0, 255, 200, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .bhw-item:hover {
+      background: rgba(0, 255, 200, 0.08);
+      transform: translateX(5px);
+    }
+
+    .bhw-name {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .status-present {
+      background: rgba(0, 255, 150, 0.2);
+      color: #00ffaa;
+      border: 1px solid rgba(0, 255, 150, 0.4);
+    }
+
+    .status-absent {
+      background: rgba(255, 50, 50, 0.2);
+      color: #ff6b6b;
+      border: 1px solid rgba(255, 50, 50, 0.4);
+    }
+
+    .table-container {
+      background: rgba(20, 25, 45, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: linear-gradient(135deg, rgba(0, 255, 200, 0.2), rgba(0, 212, 255, 0.2));
+      color: #00ffc8;
+      padding: 18px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: left;
+      border-bottom: 2px solid rgba(0, 255, 200, 0.3);
+    }
+
+    tbody td {
+      padding: 16px 20px;
+      color: rgba(255, 255, 255, 0.8);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 14px;
+    }
+
+    tbody tr {
+      transition: all 0.3s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(0, 255, 200, 0.05);
+    }
+
+    .status-scheduled {
+      background: rgba(255, 170, 0, 0.2);
+      color: #ffaa00;
+      border: 1px solid rgba(255, 170, 0, 0.4);
+    }
+
+    .status-completed {
+      background: rgba(0, 255, 150, 0.2);
+      color: #00ffaa;
+      border: 1px solid rgba(0, 255, 150, 0.4);
+    }
+
+    .status-cancelled {
+      background: rgba(255, 50, 50, 0.2);
+      color: #ff6b6b;
+      border: 1px solid rgba(255, 50, 50, 0.4);
+    }
+
+    .status-pending {
+      background: rgba(123, 47, 247, 0.2);
+      color: #b47dff;
+      border: 1px solid rgba(123, 47, 247, 0.4);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 15px;
+    }
+
+    .quick-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .quick-stat {
+      background: rgba(0, 255, 200, 0.05);
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      border-left: 3px solid rgba(0, 255, 200, 0.4);
+    }
+
+    .quick-stat-value {
+      color: #00ffc8;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .quick-stat-label {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+      .content {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px;
+      }
+      .stats-grid, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .quick-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>🏛️ Barangay Official</h2>
+    </div>
+    <div class="sidebar-nav">
+      <a href="officialDashboard.html" class="active"><span>🏠</span> Dashboard</a>
+      <a href="viewReports.html"><span>📋</span> BHW Reports</a> 
+      <a href="viewAttendance.html"><span>🧑‍⚕️</span> BHW Attendance</a>
+      <a href="../login.html" onclick="logout()"><span>👋</span> Logout</a>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <h1>Barangay Health Dashboard</h1>
+      <p>Real-time monitoring and comprehensive health center statistics</p>
+    </div>
+
+    <!-- Main Statistics -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-card-header">
+          <div class="stat-card-icon">👥</div>
+        </div>
+        <div class="stat-card-title">Total Patients</div>
+        <div class="stat-card-value" id="totalPatients">0</div>
+        <div class="stat-card-subtitle">Registered in system</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-header">
+          <div class="stat-card-icon">👨‍⚕️</div>
+        </div>
+        <div class="stat-card-title">Total BHWs</div>
+        <div class="stat-card-value" id="totalBHW">0</div>
+        <div class="stat-card-subtitle">Active health workers</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-header">
+          <div class="stat-card-icon">✅</div>
+        </div>
+        <div class="stat-card-title">Present Today</div>
+        <div class="stat-card-value" id="presentToday" style="color: #00ffaa;">0</div>
+        <div class="stat-card-subtitle">BHWs checked in</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-header">
+          <div class="stat-card-icon">📊</div>
+        </div>
+        <div class="stat-card-title">Attendance Rate</div>
+        <div class="stat-card-value" id="attendanceRate">0%</div>
+        <div class="stat-card-subtitle">Today's rate</div>
+      </div>
+    </div>
+
+    <!-- BHW Today & Appointment Stats -->
+    <div class="grid-2">
+      <!-- BHW Attendance Today -->
+      <div class="info-card">
+        <div class="info-card-title">🧑‍⚕️ BHW Attendance Today</div>
+        <div class="bhw-list" id="bhwList">
+          <div class="loading" style="padding: 20px;">Loading BHW attendance...</div>
+        </div>
+      </div>
+
+      <!-- Appointment Statistics -->
+      <div class="info-card">
+        <div class="info-card-title">📅 Appointment Statistics</div>
+        <div class="quick-stats">
+          <div class="quick-stat">
+            <div class="quick-stat-value" id="appointmentsToday">0</div>
+            <div class="quick-stat-label">Today</div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat-value" id="appointmentsThisWeek">0</div>
+            <div class="quick-stat-label">This Week</div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat-value" id="appointmentsThisMonth">0</div>
+            <div class="quick-stat-label">This Month</div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat-value" id="appointmentsCompleted">0</div>
+            <div class="quick-stat-label">Completed</div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat-value" id="appointmentsPending">0</div>
+            <div class="quick-stat-label">Pending</div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat-value" id="followupsTotal">0</div>
+            <div class="quick-stat-label">Follow-Ups</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!user || user.role !== 'official') location.href = "../login.html";
+
+    function logout() {
+      localStorage.clear();
+      location.href = "../login.html";
+    }
+
+    // Animate count-up effect
+    function animateCount(elementId, targetValue, duration = 1000, suffix = '') {
+      const element = document.getElementById(elementId);
+      const start = 0;
+      const increment = targetValue / (duration / 16);
+      let current = start;
+
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= targetValue) {
+          element.textContent = targetValue + suffix;
+          clearInterval(timer);
+        } else {
+          element.textContent = Math.floor(current) + suffix;
+        }
+      }, 16);
+    }
+
+    // Load Dashboard Data
+    fetch('../../backend/official/dashboard_stats.php')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          // Animate main stats
+          setTimeout(() => {
+            animateCount('totalPatients', data.total_patients || 0);
+            animateCount('totalBHW', data.total_bhw || 0);
+            animateCount('presentToday', data.present_today || 0);
+            animateCount('attendanceRate', data.attendance_rate || 0, 1000, '%');
+            
+            // Appointment stats
+            animateCount('appointmentsToday', data.appointments_today || 0);
+            animateCount('appointmentsThisWeek', data.appointments_this_week || 0);
+            animateCount('appointmentsThisMonth', data.appointments_this_month || 0);
+            animateCount('appointmentsCompleted', data.appointments_completed || 0);
+            animateCount('appointmentsPending', data.appointments_pending || 0);
+            animateCount('followupsTotal', data.followups_total || 0);
+          }, 300);
+
+          // Render BHW List
+          renderBHWList(data.bhw_today || []);
+        } else {
+          throw new Error(data.message || 'Failed to load data');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('bhwList').innerHTML = 
+          '<div class="loading" style="color: #ff6b6b; padding: 20px;">Failed to load data</div>';
+      });
+
+    function renderBHWList(bhwList) {
+      const container = document.getElementById('bhwList');
+      
+      if (bhwList.length === 0) {
+        container.innerHTML = '<div class="loading" style="padding: 20px;">No BHWs checked in today</div>';
+        return;
+      }
+
+      container.innerHTML = bhwList.map(bhw => `
+        <div class="bhw-item">
+          <div class="bhw-name">${bhw.full_name}</div>
+          <span class="status-badge status-${bhw.status.toLowerCase()}">${bhw.status}</span>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
